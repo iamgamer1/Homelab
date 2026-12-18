@@ -29,7 +29,7 @@ This homelab simulates a real enterprise IT environment covering:
 
 | Device | CPU | RAM | Storage | Role |
 |--------|-----|-----|---------|------|
-| Dell OptiPlex 7040 | Intel i5-6600 | 48GB | 500GB SSD | ESXi Host 1 (Primary VMs) |
+| Dell OptiPlex 7040 | Intel i5-6600 | 48GB | 1TB SSD (upgraded from 500GB) | ESXi Host 1 (Primary VMs) |
 | Dell PowerEdge T620 | Intel Xeon E5-2660 | 64GB | 2.2TB RAID 5 SAS | ESXi Host 2 (vCenter + Storage) |
 
 ### Additional Hardware
@@ -147,7 +147,8 @@ KingSecure-Homelab/
 │   ├── wazuh-intune-deployment.md # Wazuh agent deployment via Intune Win32 app
 │   ├── wazuh-it-hygiene-troubleshooting.md # IT Hygiene indexer-connector config & TLS troubleshooting
 │   ├── wazuh-upgrade-4.7.5-to-4.14.7.md # Wazuh manager/indexer upgrade steps
-│   └── autopilot-hash-upload.md # Windows Autopilot hardware hash upload cheat sheet
+│   ├── autopilot-hash-upload.md # Windows Autopilot hardware hash upload cheat sheet
+│   └── esxi-disk-upgrade-clonezilla.md # ESXi host disk upgrade (500 GB to 1 TB) with Clonezilla
 ├── scripts/
 │   ├── wazuh-agent-install.ps1  # Wazuh agent deployment script
 │   ├── domain-join.ps1          # Domain join automation
@@ -185,6 +186,8 @@ KingSecure-Homelab/
 | Wazuh Indexer Connector | Installer default `<host>0.0.0.0:9200</host>` is a bind address, not a valid connect-out target — must be replaced (e.g. `127.0.0.1`) post-install |
 | Wazuh TLS Certs | Three different cert-naming conventions exist in one install (`filebeat.*`, `wazuh-server.*`, `wazuh-indexer.*`) — the indexer-connector needs the indexer's own cert, not the manager's |
 | TLS Hostname Matching | `localhost` and `127.0.0.1` are not interchangeable for TLS — must match exactly what's in the cert's Subject Alternative Name |
+| Cloned ESXi Disk | A cloned VMFS datastore shows as an unresolved snapshot volume and won't auto-mount — use `esxcli storage vmfs snapshot mount -l <label>` (keeps UUID); Clonezilla `-k0` keeps ESXi's partition layout intact |
+| Growing a VMFS Datastore | Cloning doesn't grow it: `partedUtil resize` then `vmkfstools --growfs`; if growfs says "Not found", resignature the volume first (new UUID, VMs must be re-registered — answer "I moved it") |
 | Wazuh Indexer Credentials | Indexer username/password live in the manager's encrypted keystore (`wazuh-keystore`), never in the `<indexer>` XML block |
 
 ---
