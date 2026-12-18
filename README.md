@@ -148,7 +148,8 @@ KingSecure-Homelab/
 │   ├── wazuh-it-hygiene-troubleshooting.md # IT Hygiene indexer-connector config & TLS troubleshooting
 │   ├── wazuh-upgrade-4.7.5-to-4.14.7.md # Wazuh manager/indexer upgrade steps
 │   ├── autopilot-hash-upload.md # Windows Autopilot hardware hash upload cheat sheet
-│   └── esxi-disk-upgrade-clonezilla.md # ESXi host disk upgrade (500 GB to 1 TB) with Clonezilla
+│   ├── esxi-disk-upgrade-clonezilla.md # ESXi host disk upgrade (500 GB to 1 TB) with Clonezilla
+│   └── wazuh-vm-disk-expansion.md # Wazuh VM disk cleanup and expansion (50 GB to 120 GB)
 ├── scripts/
 │   ├── wazuh-agent-install.ps1  # Wazuh agent deployment script
 │   ├── domain-join.ps1          # Domain join automation
@@ -188,6 +189,8 @@ KingSecure-Homelab/
 | TLS Hostname Matching | `localhost` and `127.0.0.1` are not interchangeable for TLS — must match exactly what's in the cert's Subject Alternative Name |
 | Cloned ESXi Disk | A cloned VMFS datastore shows as an unresolved snapshot volume and won't auto-mount — use `esxcli storage vmfs snapshot mount -l <label>` (keeps UUID); Clonezilla `-k0` keeps ESXi's partition layout intact |
 | Growing a VMFS Datastore | Cloning doesn't grow it: `partedUtil resize` then `vmkfstools --growfs`; if growfs says "Not found", resignature the volume first (new UUID, VMs must be re-registered — answer "I moved it") |
+| Wazuh Disk Usage | Wazuh never deletes rotated alert logs (`/var/ossec/logs/alerts`) — add a cron cleanup or the disk fills; never hand-delete `/var/lib/wazuh-indexer` |
+| Online Disk Growth | A VM disk and its ext4 root partition can grow with no downtime (`growpart` + `resize2fs`), but snapshots block the resize; check `lsblk -f` first (this disk had no LVM) |
 | Wazuh Indexer Credentials | Indexer username/password live in the manager's encrypted keystore (`wazuh-keystore`), never in the `<indexer>` XML block |
 
 ---
