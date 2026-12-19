@@ -149,7 +149,8 @@ KingSecure-Homelab/
 │   ├── wazuh-upgrade-4.7.5-to-4.14.7.md # Wazuh manager/indexer upgrade steps
 │   ├── autopilot-hash-upload.md # Windows Autopilot hardware hash upload cheat sheet
 │   ├── esxi-disk-upgrade-clonezilla.md # ESXi host disk upgrade (500 GB to 1 TB) with Clonezilla
-│   └── wazuh-vm-disk-expansion.md # Wazuh VM disk cleanup and expansion (50 GB to 120 GB)
+│   ├── wazuh-vm-disk-expansion.md # Wazuh VM disk cleanup and expansion (50 GB to 120 GB)
+│   └── parrot-os-esxi-resize-clipboard.md # Parrot OS on ESXi: screen resize and copy/paste fix
 ├── scripts/
 │   ├── wazuh-agent-install.ps1  # Wazuh agent deployment script
 │   ├── domain-join.ps1          # Domain join automation
@@ -191,6 +192,8 @@ KingSecure-Homelab/
 | Growing a VMFS Datastore | Cloning doesn't grow it: `partedUtil resize` then `vmkfstools --growfs`; if growfs says "Not found", resignature the volume first (new UUID, VMs must be re-registered — answer "I moved it") |
 | Wazuh Disk Usage | Wazuh never deletes rotated alert logs (`/var/ossec/logs/alerts`) — add a cron cleanup or the disk fills; never hand-delete `/var/lib/wazuh-indexer` |
 | Online Disk Growth | A VM disk and its ext4 root partition can grow with no downtime (`growpart` + `resize2fs`), but snapshots block the resize; check `lsblk -f` first (this disk had no LVM) |
+| Parrot OS Resize | Parrot 7 defaults to KDE Plasma on Wayland, where VMware auto-resize fails even with `open-vm-tools` running — log in with the **Plasma (X11)** session |
+| ESXi Clipboard | Copy/paste is disabled by default; add `isolation.tools.copy.disable=FALSE`, `isolation.tools.paste.disable=FALSE`, `isolation.tools.setGUIOptions.enable=TRUE` with the VM powered off. Keep it off on the DC and intentionally unpatched VMs |
 | Wazuh Indexer Credentials | Indexer username/password live in the manager's encrypted keystore (`wazuh-keystore`), never in the `<indexer>` XML block |
 
 ---
